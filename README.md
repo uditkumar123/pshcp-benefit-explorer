@@ -45,7 +45,7 @@ Use **Find help** to describe an issue (for example `back pain`, `anxiety`, `foo
 
 - **Search-first home page:** a short entry point with search and four focused paths, not the whole reference.
 - **Focused pages:** the directory, practitioner comparison, issue finder, usage tracker and claim guidance each have their own page.
-- **Relevance-ranked search:** direct benefit names and aliases come first, common misspellings are tolerated, and a no-match search can jump straight to the issue finder with the same wording.
+- **Relevance-ranked search:** direct benefit names and aliases come first, common misspellings and everyday words such as “foot pain” are handled, and a no-match search shows suggested categories without leaving the page.
 - **Popular benefit shortcuts:** open frequently used entries directly.
 - **Focused detail panel:** a **Before you spend** summary puts the limit type, reset period, documents and claim destination ahead of the calculator.
 - **Claim routing:** a table and per-benefit guidance show whether a claim goes to Canada Life or MSH, including travel emergencies and Comprehensive Coverage abroad.

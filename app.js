@@ -222,6 +222,7 @@
       empty: document.getElementById('empty-state'),
       emptyTitle: document.getElementById('empty-title'),
       emptyMessage: document.getElementById('empty-message'),
+      emptySuggestions: document.getElementById('empty-suggestions'),
       tryIssue: document.getElementById('try-issue'),
       load: document.getElementById('load-more'),
       reset: document.getElementById('reset-filters'),
@@ -266,10 +267,20 @@
       nodes.count.textContent = `${number.format(matching.length)} matching benefit${matching.length === 1 ? '' : 's'}` + (matching.length > shown.length ? ` · Showing ${shown.length}` : '');
       nodes.empty.hidden = matching.length !== 0;
       const query = state.search.trim();
+      const topic = query ? matchTopic(query) : null;
+      const suggestions = topic
+        ? topic.benefits.map(([id]) => byId.get(id)).filter(item => item && item.planTypes.includes(state.coverage))
+        : [];
       nodes.emptyTitle.textContent = query ? `No match for “${query}”` : 'No matches found';
-      nodes.emptyMessage.textContent = query
-        ? 'Try a shorter word, browse all categories, or describe the concern in your own words in Search by issue.'
-        : 'Try a different search or browse all categories.';
+      nodes.emptyMessage.textContent = suggestions.length
+        ? 'No exact match in the directory. The plain-language guide suggests these categories to check:'
+        : query
+          ? 'Try a shorter word, browse all categories, or describe the concern in your own words in Search by issue.'
+          : 'Try a different search or browse all categories.';
+      nodes.emptySuggestions.hidden = suggestions.length === 0;
+      nodes.emptySuggestions.innerHTML = suggestions.length
+        ? `<p class="empty-suggestions-title"><strong>Possible benefits to explore</strong> <span>from “${escapeHTML(topic.label)}”</span></p><div class="empty-suggestion-list">${suggestions.map(item => `<button type="button" data-benefit="${escapeHTML(item.id)}"><span>${escapeHTML(item.title)}</span><small>${escapeHTML(item.limit)} · ${escapeHTML(item.period)}</small></button>`).join('')}</div><p class="empty-suggestions-note">These are plan categories to check, not a diagnosis. Open the full guide for provider notes and shared-limit rules.</p>`
+        : '';
       nodes.tryIssue.hidden = !query;
       if (query) nodes.tryIssue.href = `finder.html?q=${encodeURIComponent(query)}`;
       nodes.load.hidden = matching.length <= state.visible;
@@ -334,6 +345,11 @@
     function clearFilters() { setSearch(''); nodes.search.focus(); }
     nodes.reset.addEventListener('click', clearFilters);
     nodes.empty.addEventListener('click', event => {
+      const suggested = event.target.closest('[data-benefit]');
+      if (suggested) {
+        openBenefit(suggested.dataset.benefit);
+        return;
+      }
       if (event.target.closest('#clear-filters')) clearFilters();
     });
 

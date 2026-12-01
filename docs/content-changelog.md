@@ -30,7 +30,8 @@ This log records visible changes to benefit content and claim guidance. It is no
 
 - Search results now rank direct title and alias matches above incidental mentions.
 - Added limited typo tolerance for words of five or more characters.
-- A search with no matches now offers a one-step switch to the issue finder with the same wording.
+- Added plain-language symptom aliases so searches such as “foot pain”, “sore feet” and “anxiety” reach the relevant benefits.
+- A no-match search now shows the issue finder’s suggested categories inline, with one-click benefit details, and still offers the full guide.
 
 **Benefit details**
 

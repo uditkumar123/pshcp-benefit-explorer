@@ -45,25 +45,34 @@ test('search tolerates a typo and ranks the named benefit first', async ({ page 
   await expect(resultCards(page).first()).toHaveAccessibleName('Massage therapy');
 });
 
-test('no-match search recovers through the issue finder', async ({ page }) => {
-  await searchInput(page).fill('sore feet');
+test('plain-language symptom search finds foot benefits', async ({ page }) => {
+  await searchInput(page).fill('foot pain');
 
-  await expect(page.getByRole('heading', { name: 'No match for “sore feet”' })).toBeVisible();
+  await expect(page.locator('#result-count')).toHaveText('3 matching benefits');
+  for (const title of ['Podiatry & chiropody', 'Custom orthotics', 'Orthopaedic shoes']) {
+    await expect(resultCards(page).filter({ hasText: title }).first()).toBeVisible();
+  }
+});
+
+test('no-match search recovers through the issue finder', async ({ page }) => {
+  await searchInput(page).fill('burnout');
+
+  await expect(page.getByRole('heading', { name: 'No match for “burnout”' })).toBeVisible();
+  const suggestions = page.locator('#empty-suggestions');
+  await expect(suggestions.getByRole('button')).toHaveCount(1);
+  await expect(suggestions.getByRole('button', { name: /Mental health & counselling/ })).toBeVisible();
   const tryIssue = page.getByRole('link', { name: 'Try Search by issue' });
   await expect(tryIssue).toBeVisible();
   await tryIssue.click();
 
-  await expect(page).toHaveURL(/finder\.html\?q=sore(?:\+|%20)feet/);
+  await expect(page).toHaveURL(/finder\.html\?q=burnout/);
   const issueInput = page.getByLabel('Describe what you need help with');
-  await expect(issueInput).toHaveValue('sore feet');
+  await expect(issueInput).toHaveValue('burnout');
 
   const results = page.locator('#finder-results');
-  await expect(results.getByRole('heading', { name: 'Foot pain or foot support' })).toBeVisible();
-  await expect(results.getByRole('button', { name: /^View details for / })).toHaveCount(3);
-
-  for (const title of ['Podiatry & chiropody', 'Custom orthotics', 'Orthopaedic shoes']) {
-    await expect(results.getByRole('heading', { name: title })).toBeVisible();
-  }
+  await expect(results.getByRole('heading', { name: 'Stress or mental health' })).toBeVisible();
+  await expect(results.getByRole('button', { name: /^View details for / })).toHaveCount(1);
+  await expect(results.getByRole('heading', { name: 'Mental health & counselling' })).toBeVisible();
 });
 
 test('finder results are shareable through the q parameter', async ({ page }) => {

@@ -19,10 +19,18 @@ test('common misspellings still find the benefit', () => {
   assert.equal(rankBenefits(benefits, { search: 'perscription' })[0].id, 'prescriptions');
 });
 
+test('plain-language symptom searches find the right benefits', () => {
+  const foot = rankBenefits(benefits, { search: 'foot pain' }).map(b => b.id);
+  for (const id of ['footcare', 'orthotics', 'orthopaedic-shoes']) assert.ok(foot.includes(id), id);
+  assert.ok(!foot.includes('psychological'));
+  assert.equal(rankBenefits(benefits, { search: 'anxiety' })[0].id, 'psychological');
+});
+
 test('unrelated text is not guessed or fuzzy-matched into results', () => {
-  assert.equal(filterBenefits(benefits, { search: 'sore feet' }).length, 0);
   assert.equal(filterBenefits(benefits, { search: 'zzzzzz' }).length, 0);
   assert.equal(rankBenefits(benefits, { search: 'zzzzzz' }).length, 0);
+  // Ordinary words now map directly where the plan has a matching service.
+  assert.ok(filterBenefits(benefits, { search: 'sore feet' }).some(b => b.id === 'footcare'));
 });
 
 test('A–Z sorting still overrides ranking when requested', () => {
